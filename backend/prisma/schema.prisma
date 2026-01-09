@@ -13,3 +13,42 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  user_id    String   @id @default(uuid())
+
+  username   String   @unique @db.VarChar(30)
+  email      String   @unique @db.VarChar(255)
+  password   String   @db.VarChar(255)
+
+  first_name String   @db.VarChar(50)
+  last_name  String   @db.VarChar(50)
+
+  created_at DateTime @default(now())
+
+  todoDays   TodoDay[]
+}
+
+model TodoDay {
+  todo_id               String   @id @default(uuid())
+  date                  DateTime
+  completion_percentage Int      @default(0)
+
+  user_id String
+  user    User @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  todoItems TodoItem[]
+
+  @@unique([user_id, date])
+}
+
+model TodoItem {
+  item_id String @id @default(uuid())
+
+  text         String  @db.VarChar(500)
+  is_completed Boolean @default(false)
+  updated_at   DateTime @updatedAt
+
+  todo_day_id String
+  todoDay     TodoDay @relation(fields: [todo_day_id], references: [todo_id], onDelete: Cascade)
+}
